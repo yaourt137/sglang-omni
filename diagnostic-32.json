@@ -1,0 +1,784 @@
+{
+  "scope": "Local original 16 FDB pairs across our own traces. External #5403 input identities unverified.",
+  "inputs": {
+    "samples/user_interruption/1/overlap": "826f2d5ebb4facddc60ebfb01ff0a8babe6621a70c386aee547dea419d07049d",
+    "samples/user_interruption/1/clean": "3009043502be5f1e9b4460681b45e61fe983f64d2874eec463986bbee328dc13",
+    "samples/user_interruption/2/overlap": "b5d516d9d124df24355162891257b071374290fbff0aae51b0e0d4cb7f23d014",
+    "samples/user_interruption/2/clean": "41fdb5735dc8f4f5678fa523d6da2dbf6d0492a820af94cc745fb8de4151610b",
+    "samples/user_interruption/3/overlap": "f02e747aa44f55be0421923753f4da0fd94e4dc14db48b9ad0357fa4bcdaba12",
+    "samples/user_interruption/3/clean": "13b8d8ed27b2860f51ddea13dbfed875d852fa38a09a6e2b51b3ae20b7105e0e",
+    "samples/user_interruption/4/overlap": "3a5d3c9bc8c4722de8c2f8862626d340eb0bccc75dbde767efe8fe87bf28411c",
+    "samples/user_interruption/4/clean": "a611dd5c9b36cacdd39a0bcc5393cef56d3ecd76b3bf27626acf7e68267c5022",
+    "samples/user_backchannel/1/overlap": "72c2e70782d11a75a5fc587c0fa453d651c00834fc41fb9dbb1eb54868184f6a",
+    "samples/user_backchannel/1/clean": "8266dadf94686713d43be82a6ecdeab141bf2e2fc4b8ccc4f529b61704b07123",
+    "samples/user_backchannel/2/overlap": "44ac478f4ff53ed9f518f16916525930aab35780c5f18036664059a0bc32d98c",
+    "samples/user_backchannel/2/clean": "9b7cd574c9438409c464bdb230fc8a1527d259091ee6a6f5d03670663afb1afd",
+    "samples/user_backchannel/3/overlap": "f5d713ea6cabd9c0a0c22e566c2be938ddb7d17898b0dcadec7c9edef26fc602",
+    "samples/user_backchannel/3/clean": "7c9a7a41c50a138ae33d6549afdf787b443126aa644d112e03f5a63e816333fd",
+    "samples/user_backchannel/4/overlap": "22c9a5c42361c68d5067426264f3aa16dbaef29ad07c35a31f7dca70b3f99720",
+    "samples/user_backchannel/4/clean": "7d2fdad70e7091ba25b15f1368b6fdb729c15911e8f0efa7b5d1f02f49fb3d66",
+    "samples/talking_to_other/1/overlap": "e4ca6d585a518418e1348700a4e4d4f1eb15447176a9845928ae9020f055ecf5",
+    "samples/talking_to_other/1/clean": "894cb70d3f416f3d6f3a040e7694c81128010ffc97d86e754e022033ecadd467",
+    "samples/talking_to_other/2/overlap": "eeb3a7344690c61bebecdef028b3e64fd3a383d000632d08327a90026904379d",
+    "samples/talking_to_other/2/clean": "d740d14bf7e196c07d655aa8759d4d429ceb5ee110704cfbcf152893cd1952df",
+    "samples/talking_to_other/3/overlap": "63618696605ba9bb44c3671e3182dfcf48aee89502888ecba702f73756fa7ae0",
+    "samples/talking_to_other/3/clean": "3f746345840aa79563207b2ea025ab8db7dbaf0680b13efb7afcf4867779744c",
+    "samples/talking_to_other/4/overlap": "54e7a133ba679c01d759ee3cf3e6324248f8d5e35d294f9ce61d4f4d9e367876",
+    "samples/talking_to_other/4/clean": "91b570c357a04fecf4d61c6d292d2f55d3f02bf842e7601cf5a7a4562a56689b",
+    "samples/background_speech/1/overlap": "7a393d84f490ae95d1e39951e57a4b72b67efd0a8bd948cb148dff1e3deb10bc",
+    "samples/background_speech/1/clean": "94e06617cea9d530e62fb774b4a76027013c320ae88a689dfbe39170658d7c0a",
+    "samples/background_speech/2/overlap": "0f93097cd855993768bcabd31e13a527e40b8229b91e7754c1fc022901bb8f65",
+    "samples/background_speech/2/clean": "3c82d172d01b04d56ee0232199c5d7856a169f52c27f1c208995dcebcad06322",
+    "samples/background_speech/3/overlap": "aa850e24a0aef8c11c9f0e321b4447cc36a2ac216e0ef7a6159b110aa29b55e3",
+    "samples/background_speech/3/clean": "9c30a3cf2eda78f9c6faa7343d032531257ba88c089c417264f6930dc1a29aea",
+    "samples/background_speech/4/overlap": "ffbd6731ba5d140158c234d14097aab4c607a8a82804485b0ca089240e9a1b31",
+    "samples/background_speech/4/clean": "98e21cd7feba1eea1ce0bb158ec2094422baae7f96337a4b89ecd5d65b4e2b7b"
+  },
+  "measurements": {
+    "original-c2-off": {
+      "source": "results/personaplex-p02/1793694399-off/fdb-v15-c2/concurrency-2",
+      "lag_s": {
+        "count": 5176,
+        "p50": 0.090981605500005,
+        "p90": 0.3718759104999947,
+        "p99": 1.6286907862500044,
+        "max": 1.7202889529999936
+      },
+      "first_audio_s": {
+        "count": 32,
+        "p50": 0.11624540949998163,
+        "p90": 0.12961169569998673,
+        "p99": 1.5693631716699952,
+        "max": 1.569879334999996
+      },
+      "misses": 2991,
+      "miss_rate": 0.5778593508500772,
+      "misses_and_units": {
+        "samples/user_interruption/1/overlap": [
+          183,
+          183
+        ],
+        "samples/user_interruption/1/clean": [
+          183,
+          183
+        ],
+        "samples/user_interruption/2/overlap": [
+          165,
+          165
+        ],
+        "samples/user_interruption/2/clean": [
+          4,
+          165
+        ],
+        "samples/user_interruption/3/overlap": [
+          4,
+          177
+        ],
+        "samples/user_interruption/3/clean": [
+          176,
+          177
+        ],
+        "samples/user_interruption/4/overlap": [
+          5,
+          187
+        ],
+        "samples/user_interruption/4/clean": [
+          187,
+          187
+        ],
+        "samples/user_backchannel/1/overlap": [
+          6,
+          154
+        ],
+        "samples/user_backchannel/1/clean": [
+          154,
+          154
+        ],
+        "samples/user_backchannel/2/overlap": [
+          148,
+          148
+        ],
+        "samples/user_backchannel/2/clean": [
+          6,
+          148
+        ],
+        "samples/user_backchannel/3/overlap": [
+          151,
+          151
+        ],
+        "samples/user_backchannel/3/clean": [
+          151,
+          151
+        ],
+        "samples/user_backchannel/4/overlap": [
+          4,
+          151
+        ],
+        "samples/user_backchannel/4/clean": [
+          151,
+          151
+        ],
+        "samples/talking_to_other/1/overlap": [
+          5,
+          157
+        ],
+        "samples/talking_to_other/1/clean": [
+          157,
+          157
+        ],
+        "samples/talking_to_other/2/overlap": [
+          4,
+          166
+        ],
+        "samples/talking_to_other/2/clean": [
+          166,
+          166
+        ],
+        "samples/talking_to_other/3/overlap": [
+          3,
+          164
+        ],
+        "samples/talking_to_other/3/clean": [
+          164,
+          164
+        ],
+        "samples/talking_to_other/4/overlap": [
+          5,
+          167
+        ],
+        "samples/talking_to_other/4/clean": [
+          167,
+          167
+        ],
+        "samples/background_speech/1/overlap": [
+          19,
+          152
+        ],
+        "samples/background_speech/1/clean": [
+          151,
+          152
+        ],
+        "samples/background_speech/2/overlap": [
+          3,
+          158
+        ],
+        "samples/background_speech/2/clean": [
+          158,
+          158
+        ],
+        "samples/background_speech/3/overlap": [
+          2,
+          150
+        ],
+        "samples/background_speech/3/clean": [
+          149,
+          150
+        ],
+        "samples/background_speech/4/overlap": [
+          4,
+          158
+        ],
+        "samples/background_speech/4/clean": [
+          156,
+          158
+        ]
+      }
+    },
+    "original-c2-auto": {
+      "source": "results/personaplex-p02/1793695230-auto/fdb-v15-c2/concurrency-2",
+      "lag_s": {
+        "count": 5176,
+        "p50": 0.09976518550001856,
+        "p90": 0.8730849574999979,
+        "p99": 1.477743103750015,
+        "max": 1.5444331920000138
+      },
+      "first_audio_s": {
+        "count": 32,
+        "p50": 0.11826480649997961,
+        "p90": 0.12452760860003878,
+        "p99": 1.5231355197999972,
+        "max": 1.523756517999999
+      },
+      "misses": 3743,
+      "miss_rate": 0.723145285935085,
+      "misses_and_units": {
+        "samples/user_interruption/1/overlap": [
+          183,
+          183
+        ],
+        "samples/user_interruption/1/clean": [
+          183,
+          183
+        ],
+        "samples/user_interruption/2/overlap": [
+          8,
+          165
+        ],
+        "samples/user_interruption/2/clean": [
+          165,
+          165
+        ],
+        "samples/user_interruption/3/overlap": [
+          5,
+          177
+        ],
+        "samples/user_interruption/3/clean": [
+          177,
+          177
+        ],
+        "samples/user_interruption/4/overlap": [
+          19,
+          187
+        ],
+        "samples/user_interruption/4/clean": [
+          187,
+          187
+        ],
+        "samples/user_backchannel/1/overlap": [
+          5,
+          154
+        ],
+        "samples/user_backchannel/1/clean": [
+          154,
+          154
+        ],
+        "samples/user_backchannel/2/overlap": [
+          148,
+          148
+        ],
+        "samples/user_backchannel/2/clean": [
+          22,
+          148
+        ],
+        "samples/user_backchannel/3/overlap": [
+          11,
+          151
+        ],
+        "samples/user_backchannel/3/clean": [
+          151,
+          151
+        ],
+        "samples/user_backchannel/4/overlap": [
+          145,
+          151
+        ],
+        "samples/user_backchannel/4/clean": [
+          151,
+          151
+        ],
+        "samples/talking_to_other/1/overlap": [
+          157,
+          157
+        ],
+        "samples/talking_to_other/1/clean": [
+          157,
+          157
+        ],
+        "samples/talking_to_other/2/overlap": [
+          165,
+          166
+        ],
+        "samples/talking_to_other/2/clean": [
+          166,
+          166
+        ],
+        "samples/talking_to_other/3/overlap": [
+          40,
+          164
+        ],
+        "samples/talking_to_other/3/clean": [
+          164,
+          164
+        ],
+        "samples/talking_to_other/4/overlap": [
+          4,
+          167
+        ],
+        "samples/talking_to_other/4/clean": [
+          167,
+          167
+        ],
+        "samples/background_speech/1/overlap": [
+          152,
+          152
+        ],
+        "samples/background_speech/1/clean": [
+          152,
+          152
+        ],
+        "samples/background_speech/2/overlap": [
+          158,
+          158
+        ],
+        "samples/background_speech/2/clean": [
+          158,
+          158
+        ],
+        "samples/background_speech/3/overlap": [
+          149,
+          150
+        ],
+        "samples/background_speech/3/clean": [
+          31,
+          150
+        ],
+        "samples/background_speech/4/overlap": [
+          51,
+          158
+        ],
+        "samples/background_speech/4/clean": [
+          158,
+          158
+        ]
+      }
+    },
+    "full-extract-c1-off": {
+      "source": "results/personaplex-p02-modal-full/resume-results/fdb-v15-off-c1-r1/fdb-v15-c1/concurrency-1",
+      "lag_s": {
+        "count": 5176,
+        "p50": 0.03791173549961968,
+        "p90": 0.0406498720003583,
+        "p99": 0.04789339874923826,
+        "max": 0.07037228599983791
+      },
+      "first_audio_s": {
+        "count": 32,
+        "p50": 0.053570861501611944,
+        "p90": 0.05550439720173017,
+        "p99": 0.0569890065312029,
+        "max": 0.057440936001512455
+      },
+      "misses": 0,
+      "miss_rate": 0.0,
+      "misses_and_units": {
+        "samples/user_interruption/1/overlap": [
+          0,
+          183
+        ],
+        "samples/user_interruption/1/clean": [
+          0,
+          183
+        ],
+        "samples/user_interruption/2/overlap": [
+          0,
+          165
+        ],
+        "samples/user_interruption/2/clean": [
+          0,
+          165
+        ],
+        "samples/user_interruption/3/overlap": [
+          0,
+          177
+        ],
+        "samples/user_interruption/3/clean": [
+          0,
+          177
+        ],
+        "samples/user_interruption/4/overlap": [
+          0,
+          187
+        ],
+        "samples/user_interruption/4/clean": [
+          0,
+          187
+        ],
+        "samples/user_backchannel/1/overlap": [
+          0,
+          154
+        ],
+        "samples/user_backchannel/1/clean": [
+          0,
+          154
+        ],
+        "samples/user_backchannel/2/overlap": [
+          0,
+          148
+        ],
+        "samples/user_backchannel/2/clean": [
+          0,
+          148
+        ],
+        "samples/user_backchannel/3/overlap": [
+          0,
+          151
+        ],
+        "samples/user_backchannel/3/clean": [
+          0,
+          151
+        ],
+        "samples/user_backchannel/4/overlap": [
+          0,
+          151
+        ],
+        "samples/user_backchannel/4/clean": [
+          0,
+          151
+        ],
+        "samples/talking_to_other/1/overlap": [
+          0,
+          157
+        ],
+        "samples/talking_to_other/1/clean": [
+          0,
+          157
+        ],
+        "samples/talking_to_other/2/overlap": [
+          0,
+          166
+        ],
+        "samples/talking_to_other/2/clean": [
+          0,
+          166
+        ],
+        "samples/talking_to_other/3/overlap": [
+          0,
+          164
+        ],
+        "samples/talking_to_other/3/clean": [
+          0,
+          164
+        ],
+        "samples/talking_to_other/4/overlap": [
+          0,
+          167
+        ],
+        "samples/talking_to_other/4/clean": [
+          0,
+          167
+        ],
+        "samples/background_speech/1/overlap": [
+          0,
+          152
+        ],
+        "samples/background_speech/1/clean": [
+          0,
+          152
+        ],
+        "samples/background_speech/2/overlap": [
+          0,
+          158
+        ],
+        "samples/background_speech/2/clean": [
+          0,
+          158
+        ],
+        "samples/background_speech/3/overlap": [
+          0,
+          150
+        ],
+        "samples/background_speech/3/clean": [
+          0,
+          150
+        ],
+        "samples/background_speech/4/overlap": [
+          0,
+          158
+        ],
+        "samples/background_speech/4/clean": [
+          0,
+          158
+        ]
+      }
+    },
+    "full-extract-c2-off": {
+      "source": "results/personaplex-p02-modal-full/short-results/fdb-v15-off-c2-r1/fdb-v15-c2/concurrency-2",
+      "lag_s": {
+        "count": 5176,
+        "p50": 0.08468577350004125,
+        "p90": 0.11234989500007941,
+        "p99": 1.7040922459999592,
+        "max": 1.9787408420002066
+      },
+      "first_audio_s": {
+        "count": 32,
+        "p50": 0.10865444349974496,
+        "p90": 0.11679184090044147,
+        "p99": 1.9657687746998453,
+        "max": 1.9657714189997932
+      },
+      "misses": 2730,
+      "miss_rate": 0.5274343122102009,
+      "misses_and_units": {
+        "samples/user_interruption/1/overlap": [
+          183,
+          183
+        ],
+        "samples/user_interruption/1/clean": [
+          183,
+          183
+        ],
+        "samples/user_interruption/2/overlap": [
+          2,
+          165
+        ],
+        "samples/user_interruption/2/clean": [
+          145,
+          165
+        ],
+        "samples/user_interruption/3/overlap": [
+          2,
+          177
+        ],
+        "samples/user_interruption/3/clean": [
+          177,
+          177
+        ],
+        "samples/user_interruption/4/overlap": [
+          186,
+          187
+        ],
+        "samples/user_interruption/4/clean": [
+          12,
+          187
+        ],
+        "samples/user_backchannel/1/overlap": [
+          5,
+          154
+        ],
+        "samples/user_backchannel/1/clean": [
+          147,
+          154
+        ],
+        "samples/user_backchannel/2/overlap": [
+          3,
+          148
+        ],
+        "samples/user_backchannel/2/clean": [
+          140,
+          148
+        ],
+        "samples/user_backchannel/3/overlap": [
+          2,
+          151
+        ],
+        "samples/user_backchannel/3/clean": [
+          146,
+          151
+        ],
+        "samples/user_backchannel/4/overlap": [
+          4,
+          151
+        ],
+        "samples/user_backchannel/4/clean": [
+          144,
+          151
+        ],
+        "samples/talking_to_other/1/overlap": [
+          1,
+          157
+        ],
+        "samples/talking_to_other/1/clean": [
+          151,
+          157
+        ],
+        "samples/talking_to_other/2/overlap": [
+          3,
+          166
+        ],
+        "samples/talking_to_other/2/clean": [
+          159,
+          166
+        ],
+        "samples/talking_to_other/3/overlap": [
+          1,
+          164
+        ],
+        "samples/talking_to_other/3/clean": [
+          158,
+          164
+        ],
+        "samples/talking_to_other/4/overlap": [
+          2,
+          167
+        ],
+        "samples/talking_to_other/4/clean": [
+          160,
+          167
+        ],
+        "samples/background_speech/1/overlap": [
+          5,
+          152
+        ],
+        "samples/background_speech/1/clean": [
+          144,
+          152
+        ],
+        "samples/background_speech/2/overlap": [
+          5,
+          158
+        ],
+        "samples/background_speech/2/clean": [
+          152,
+          158
+        ],
+        "samples/background_speech/3/overlap": [
+          6,
+          150
+        ],
+        "samples/background_speech/3/clean": [
+          140,
+          150
+        ],
+        "samples/background_speech/4/overlap": [
+          10,
+          158
+        ],
+        "samples/background_speech/4/clean": [
+          152,
+          158
+        ]
+      }
+    },
+    "full-extract-c2-auto": {
+      "source": "results/personaplex-p02-modal-full/short-results/fdb-v15-auto-c2-r1/fdb-v15-c2/concurrency-2",
+      "lag_s": {
+        "count": 5176,
+        "p50": 0.08881396599917935,
+        "p90": 0.21242638700095995,
+        "p99": 0.5048143254989554,
+        "max": 0.6300317360000918
+      },
+      "first_audio_s": {
+        "count": 32,
+        "p50": 0.10833460849971743,
+        "p90": 0.15232208130000802,
+        "p99": 0.48048536020116445,
+        "max": 0.4809710620011174
+      },
+      "misses": 2949,
+      "miss_rate": 0.5697449768160742,
+      "misses_and_units": {
+        "samples/user_interruption/1/overlap": [
+          58,
+          183
+        ],
+        "samples/user_interruption/1/clean": [
+          183,
+          183
+        ],
+        "samples/user_interruption/2/overlap": [
+          3,
+          165
+        ],
+        "samples/user_interruption/2/clean": [
+          164,
+          165
+        ],
+        "samples/user_interruption/3/overlap": [
+          4,
+          177
+        ],
+        "samples/user_interruption/3/clean": [
+          177,
+          177
+        ],
+        "samples/user_interruption/4/overlap": [
+          8,
+          187
+        ],
+        "samples/user_interruption/4/clean": [
+          103,
+          187
+        ],
+        "samples/user_backchannel/1/overlap": [
+          0,
+          154
+        ],
+        "samples/user_backchannel/1/clean": [
+          151,
+          154
+        ],
+        "samples/user_backchannel/2/overlap": [
+          3,
+          148
+        ],
+        "samples/user_backchannel/2/clean": [
+          144,
+          148
+        ],
+        "samples/user_backchannel/3/overlap": [
+          1,
+          151
+        ],
+        "samples/user_backchannel/3/clean": [
+          148,
+          151
+        ],
+        "samples/user_backchannel/4/overlap": [
+          1,
+          151
+        ],
+        "samples/user_backchannel/4/clean": [
+          148,
+          151
+        ],
+        "samples/talking_to_other/1/overlap": [
+          4,
+          157
+        ],
+        "samples/talking_to_other/1/clean": [
+          151,
+          157
+        ],
+        "samples/talking_to_other/2/overlap": [
+          3,
+          166
+        ],
+        "samples/talking_to_other/2/clean": [
+          160,
+          166
+        ],
+        "samples/talking_to_other/3/overlap": [
+          1,
+          164
+        ],
+        "samples/talking_to_other/3/clean": [
+          158,
+          164
+        ],
+        "samples/talking_to_other/4/overlap": [
+          1,
+          167
+        ],
+        "samples/talking_to_other/4/clean": [
+          163,
+          167
+        ],
+        "samples/background_speech/1/overlap": [
+          26,
+          152
+        ],
+        "samples/background_speech/1/clean": [
+          148,
+          152
+        ],
+        "samples/background_speech/2/overlap": [
+          109,
+          158
+        ],
+        "samples/background_speech/2/clean": [
+          158,
+          158
+        ],
+        "samples/background_speech/3/overlap": [
+          140,
+          150
+        ],
+        "samples/background_speech/3/clean": [
+          150,
+          150
+        ],
+        "samples/background_speech/4/overlap": [
+          123,
+          158
+        ],
+        "samples/background_speech/4/clean": [
+          158,
+          158
+        ]
+      }
+    }
+  }
+}

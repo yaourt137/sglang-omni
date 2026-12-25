@@ -1,0 +1,353 @@
+diff --git a/sglang_omni/models/personaplex/config.py b/sglang_omni/models/personaplex/config.py
+index e0145f10b..30cf1dc81 100644
+--- a/sglang_omni/models/personaplex/config.py
++++ b/sglang_omni/models/personaplex/config.py
+@@ -76,6 +76,16 @@ class PersonaPlexCode2WavStageConfig(StageConfig):
+     )
+ 
+ 
++class PersonaPlexEncodeFactoryArgs(FactoryArgs):
++    enable_cuda_graph: bool = False
++
++
++class PersonaPlexEncodeStageConfig(StageConfig):
++    factory: PersonaPlexEncodeFactoryArgs = Field(
++        default_factory=PersonaPlexEncodeFactoryArgs
++    )
++
++
+ def personaplex_stages_factory() -> list[StageConfig]:
+     return [
+         StageConfig(
+@@ -128,7 +138,7 @@ def personaplex_session_stages_factory() -> list[StageConfig]:
+             factory_path=f"{MODEL_STAGES_PREFIX}.create_session_preprocessing_executor",
+             next=MIMI_ENCODE_STAGE,
+         ),
+-        StageConfig(
++        PersonaPlexEncodeStageConfig(
+             name=MIMI_ENCODE_STAGE,
+             process="pipeline",
+             factory_path=f"{MODEL_STAGES_PREFIX}.create_session_mimi_encode_executor",
+@@ -244,7 +254,8 @@ class PersonaPlexSessionPipelineConfig(PersonaPlexPipelineConfig):
+     # Note (wilsonzheng0327): Async LM decode and offline code2wav factory fields
+     # have no session counterpart.
+     stage_config_types: ClassVar[dict[str, type[StageConfig]]] = {
+-        LM_STAGE: PersonaPlexSessionLMStageConfig
++        LM_STAGE: PersonaPlexSessionLMStageConfig,
++        MIMI_ENCODE_STAGE: PersonaPlexEncodeStageConfig,
+     }
+ 
+     max_sessions: int = Field(default=1, ge=1)
+diff --git a/sglang_omni/models/personaplex/session_hooks.py b/sglang_omni/models/personaplex/session_hooks.py
+index 2de15abe1..05fe9c4fd 100644
+--- a/sglang_omni/models/personaplex/session_hooks.py
++++ b/sglang_omni/models/personaplex/session_hooks.py
+@@ -18,6 +18,7 @@ from sglang_omni.models.personaplex.architecture import (
+ )
+ from sglang_omni.models.personaplex.components.mimi import MimiCodec, MimiEncodeState
+ from sglang_omni.models.personaplex.mimi_decode_graph import MimiDecodeSlots
++from sglang_omni.models.personaplex.mimi_encode_graph import MimiEncodeSlots
+ from sglang_omni.models.personaplex.payload_types import PersonaPlexState
+ from sglang_omni.models.personaplex.timeline import no_codes
+ from sglang_omni.proto.request import OmniRequest, StagePayload
+@@ -104,9 +105,17 @@ class PreprocessingHooks(SessionHooks):
+ class MimiEncodeHooks(SessionHooks):
+     """Encodes each unit with the session's streaming encoder state."""
+ 
+-    def __init__(self, codec: MimiCodec, device: torch.device) -> None:
++    def __init__(
++        self,
++        codec: MimiCodec,
++        device: torch.device,
++        *,
++        encode_slots: MimiEncodeSlots | None = None,
++    ) -> None:
+         self.codec = codec
+         self.device = device
++        self.encode_slots = encode_slots
++        self.slot_indices: dict[SessionIdentity, int] = {}
+         self.states: dict[SessionIdentity, MimiEncodeState] = {}
+ 
+     @torch.inference_mode()
+@@ -119,7 +128,10 @@ class MimiEncodeHooks(SessionHooks):
+         )
+ 
+     def open(self, session_identity: SessionIdentity, request: OmniRequest) -> None:
+-        self.states[session_identity] = self.codec.init_encode_state(batch_size=1)
++        if self.encode_slots is None:
++            self.states[session_identity] = self.codec.init_encode_state(batch_size=1)
++        else:
++            self.slot_indices[session_identity] = self.encode_slots.acquire()
+ 
+     @torch.inference_mode()
+     def append(
+@@ -136,19 +148,27 @@ class MimiEncodeHooks(SessionHooks):
+         if is_empty_end_of_input(chunk):
+             state.user_codes = no_codes()
+         else:
+-            codes = self.codec.encode_step(
+-                state.waveform.to(device=self.device, dtype=torch.float32).view(
+-                    1, 1, -1
+-                ),
+-                self.states[context.session_identity],
++            waveform = state.waveform.to(device=self.device, dtype=torch.float32).view(
++                1, 1, -1
+             )
++            if self.encode_slots is None:
++                codes = self.codec.encode_step(
++                    waveform, self.states[context.session_identity]
++                )
++            else:
++                codes = self.encode_slots.encode_step(
++                    waveform, self.slot_indices[context.session_identity]
++                )
+             state.user_codes = codes[0].T.cpu()
+         state.waveform = None
+         payload.data = state.to_dict()
+         return payload
+ 
+     def close(self, session_identity: SessionIdentity) -> None:
+-        self.states.pop(session_identity)
++        if self.encode_slots is None:
++            self.states.pop(session_identity)
++        else:
++            self.encode_slots.release(self.slot_indices.pop(session_identity))
+ 
+ 
+ @dataclass(kw_only=True)
+diff --git a/sglang_omni/models/personaplex/stages.py b/sglang_omni/models/personaplex/stages.py
+index 43f63bd48..51a41a4ba 100644
+--- a/sglang_omni/models/personaplex/stages.py
++++ b/sglang_omni/models/personaplex/stages.py
+@@ -35,6 +35,7 @@ from sglang_omni.models.personaplex.engine_builder import (
+     PersonaPlexSessionEngineBuilder,
+ )
+ from sglang_omni.models.personaplex.mimi_decode_graph import MimiDecodeSlots
++from sglang_omni.models.personaplex.mimi_encode_graph import MimiEncodeSlots
+ from sglang_omni.models.personaplex.payload_types import PersonaPlexState
+ from sglang_omni.models.personaplex.prompts import (
+     DEFAULT_TEXT_PROMPT,
+@@ -234,15 +235,24 @@ def create_session_mimi_encode_executor(
+     model_path: str,
+     *,
+     max_open_sessions: int,
++    enable_cuda_graph: bool,
+     max_concurrency: int = 1,
+     device: str | None = None,
+     gpu_id: int | None = None,
+ ) -> SessionScheduler:
+-    """Each session encodes on its own streaming state; max_concurrency sessions'
+-    units encode at once."""
++    """Encode session units with independent states and optional fixed-frame graphs."""
++    if enable_cuda_graph and max_concurrency != 1:
++        raise ValueError("Mimi encode graphs require max_concurrency=1")
++    else:
++        pass
+     codec, device = load_codec(model_path, device=device, gpu_id=gpu_id, mode="encode")
++    slots = (
++        MimiEncodeSlots(codec, num_slots=max_open_sessions)
++        if enable_cuda_graph
++        else None
++    )
+     return SessionScheduler(
+-        MimiEncodeHooks(codec, device),
++        MimiEncodeHooks(codec, device, encode_slots=slots),
+         max_open_sessions=max_open_sessions,
+         max_concurrency=max_concurrency,
+     )
+diff --git a/tests/unit_test/personaplex/test_config.py b/tests/unit_test/personaplex/test_config.py
+index 98b82ce32..a5f99622a 100644
+--- a/tests/unit_test/personaplex/test_config.py
++++ b/tests/unit_test/personaplex/test_config.py
+@@ -15,6 +15,7 @@ from sglang_omni.config.sources import patches_from_stages_mapping
+ from sglang_omni.models.personaplex.config import (
+     DEFAULT_LM_MAX_RUNNING_REQUESTS,
+     PersonaPlexPipelineConfig,
++    PersonaPlexSessionPipelineConfig,
+ )
+ 
+ 
+@@ -136,3 +137,12 @@ def test_code2wav_decode_capacity_follows_the_lm_until_pinned() -> None:
+     rebuild(config, "--lm.engine.max_running_requests", "24")
+     with pytest.raises(ValueError, match="Omit num_decode_slots to derive it"):
+         rebuild(config, "--lm.engine.max_running_requests", "25")
++
++
++def test_session_encoder_graph_option_reaches_stage_factory() -> None:
++    """The session stage schema must carry the encoder option through CLI merging."""
++    manager = ConfigManager(PersonaPlexSessionPipelineConfig(model_path="dummy"))
++    resolved = manager.merge_config(
++        manager.parse_extra_args(["--mimi_encode.factory.enable_cuda_graph", "true"])
++    )
++    assert resolved.stage_named("mimi_encode").factory.enable_cuda_graph is True
+diff --git a/tests/unit_test/personaplex/test_mimi_streaming.py b/tests/unit_test/personaplex/test_mimi_streaming.py
+index 93117deff..80190fea3 100644
+--- a/tests/unit_test/personaplex/test_mimi_streaming.py
++++ b/tests/unit_test/personaplex/test_mimi_streaming.py
+@@ -26,6 +26,7 @@ from sglang_omni.models.personaplex.components.mimi_transformer import (
+     MimiTransformer,
+     TransformerState,
+ )
++from sglang_omni.models.personaplex.mimi_encode_graph import MimiEncodeSlots
+ 
+ 
+ def test_causal_conv_chunks_match_whole():
+@@ -327,3 +328,46 @@ def test_rows_at_different_offsets_step_together_like_their_own_streams():
+         ]
+     torch.testing.assert_close(batched, torch.cat(separate), atol=1e-6, rtol=1e-5)
+     assert stacked.offset.tolist() == [steps + chunk for steps in taken]
++
++
++@pytest.mark.parametrize(
++    "device",
++    ["cpu", pytest.param("cuda", marks=pytest.mark.accelerator)],
++)
++@torch.inference_mode()
++def test_encode_slots_isolate_reset_and_continue_after_fallback(
++    random_codec: MimiCodec, device: str
++) -> None:
++    """Reused flags, aliased graph state or stale eager fallback corrupt stream codes."""
++    if device == "cuda" and not torch.cuda.is_available():
++        pytest.skip("CUDA is required for graph replay")
++    else:
++        pass
++    codec = random_codec.to(device)
++    slots = MimiEncodeSlots(codec, num_slots=2)
++    active = [slots.acquire(), slots.acquire()]
++    references = [codec.init_encode_state(batch_size=1) for _ in active]
++    with pytest.raises(RuntimeError, match="occupied"):
++        slots.acquire()
++    steps = 130 if device == "cuda" else 4
++    for index in range(steps):
++        stream_order = (0, 1) if index % 2 == 0 else (1, 0)
++        for stream_index in stream_order:
++            slot_index = active[stream_index]
++            frame_count = 2 if index == 2 else 1
++            waveform = torch.randn(
++                1, 1, codec.samples_per_frame * frame_count, device=device
++            ) * (0.1 + stream_index * 0.1)
++            expected = codec.encode_step(waveform, references[stream_index]).clone()
++            actual = slots.encode_step(waveform, slot_index).clone()
++            assert torch.equal(actual, expected)
++    for slot_index in active:
++        slots.release(slot_index)
++    reused = slots.acquire()
++    fresh_state = codec.init_encode_state(batch_size=1)
++    for _ in range(3):
++        waveform = torch.randn(1, 1, codec.samples_per_frame, device=device) * 0.2
++        expected = codec.encode_step(waveform, fresh_state).clone()
++        actual = slots.encode_step(waveform, reused).clone()
++        assert torch.equal(actual, expected)
++    slots.release(reused)
+diff --git a/tests/unit_test/personaplex/test_stages.py b/tests/unit_test/personaplex/test_stages.py
+index 8611f9a84..701bceb85 100644
+--- a/tests/unit_test/personaplex/test_stages.py
++++ b/tests/unit_test/personaplex/test_stages.py
+@@ -245,7 +245,9 @@ def test_realtime_session_stages_hold_max_sessions_calls_and_run_codecs_serially
+         str(tmp_path), max_open_sessions=3
+     )
+     codecs = [
+-        stages.create_session_mimi_encode_executor(str(tmp_path), max_open_sessions=3),
++        stages.create_session_mimi_encode_executor(
++            str(tmp_path), max_open_sessions=3, enable_cuda_graph=False
++        ),
+         stages.create_session_code2wav_executor(str(tmp_path), max_open_sessions=3),
+     ]
+     for scheduler in [prompt, *codecs]:
+diff --git a/sglang_omni/models/personaplex/mimi_encode_graph.py b/sglang_omni/models/personaplex/mimi_encode_graph.py
+new file mode 100644
+index 000000000..bccf7723c
+--- /dev/null
++++ b/sglang_omni/models/personaplex/mimi_encode_graph.py
+@@ -0,0 +1,91 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Bounded streaming encoder states and fixed-frame device graphs."""
++
++from dataclasses import dataclass
++
++import torch
++
++from sglang_omni.models.personaplex.components.mimi import (
++    MimiCodec,
++    MimiEncodeState,
++    reset_stack,
++)
++from sglang_omni.platforms import current_platform
++from sglang_omni.platforms.device_graph import ReplayableGraph
++
++GRAPH_WARMUP_STEPS = 3
++
++
++@dataclass(kw_only=True)
++class CapturedEncode:
++    graph: ReplayableGraph
++    waveform: torch.Tensor
++    codes: torch.Tensor
++
++
++class MimiEncodeSlots:
++    """One state per session; calls execute serially and consume outputs immediately."""
++
++    def __init__(self, codec: MimiCodec, *, num_slots: int) -> None:
++        self.codec = codec
++        self.states: list[MimiEncodeState] = [
++            codec.init_encode_state(batch_size=1) for _ in range(num_slots)
++        ]
++        self.free_slots: list[int] = list(reversed(range(num_slots)))
++        self.graphs: dict[int, CapturedEncode] = {}
++        backend = current_platform.get_device_graph_backend(codec.device)
++        if backend is None:
++            return
++        else:
++            pass
++        device_module = torch.get_device_module(codec.device)
++        stream = device_module.Stream(device=codec.device)
++        with torch.inference_mode(), current_platform.graph_capture_attention():
++            stream.wait_stream(device_module.current_stream(codec.device))
++            for slot_index, state in enumerate(self.states):
++                with device_module.stream(stream):
++                    waveform = torch.zeros(
++                        (1, 1, codec.samples_per_frame), device=codec.device
++                    )
++                    for _ in range(GRAPH_WARMUP_STEPS):
++                        codec.encode_step(waveform, state)
++                with backend.capture(stream=stream, thread_local_errors=True) as graph:
++                    codes = codec.encode_step(waveform, state)
++                self.graphs[slot_index] = CapturedEncode(
++                    graph=graph, waveform=waveform, codes=codes
++                )
++            device_module.current_stream(codec.device).wait_stream(stream)
++            for slot_index in range(num_slots):
++                self.reset(slot_index)
++            device_module.synchronize(codec.device)
++
++    @torch.inference_mode()
++    def reset(self, slot_index: int) -> None:
++        state = self.states[slot_index]
++        reset_stack(state.encoder)
++        state.transformer.reset()
++        state.downsample.reset()
++
++    @torch.inference_mode()
++    def acquire(self) -> int:
++        if not self.free_slots:
++            raise RuntimeError("All Mimi encode slots are occupied")
++        else:
++            pass
++        slot_index = self.free_slots.pop()
++        self.reset(slot_index)
++        return slot_index
++
++    def release(self, slot_index: int) -> None:
++        self.free_slots.append(slot_index)
++
++    @torch.inference_mode()
++    def encode_step(self, waveform: torch.Tensor, slot_index: int) -> torch.Tensor:
++        """Return codes valid until the next step; larger chunks advance eagerly."""
++        captured = self.graphs.get(slot_index)
++        if captured is None or waveform.shape[-1] != self.codec.samples_per_frame:
++            return self.codec.encode_step(waveform, self.states[slot_index])
++        else:
++            captured.waveform.copy_(waveform)
++            captured.graph.replay()
++            return captured.codes
